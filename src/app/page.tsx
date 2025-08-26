@@ -1,103 +1,195 @@
-import Image from "next/image";
+'use client';
+import { useState, useEffect } from 'react';
+import Header from '@/components/header';
+import RideComparison from '@/components/ridecomparison';
+import Recommendation from '@/components/recommendation';
+import ActionButton from '@/components/callToAction';
+import { RideOption } from '@/types';
 
-export default function Home() {
+const mockRideOptions: RideOption[] = [
+  {
+    id: '1',
+    name: 'UberX',
+    provider: 'Uber',
+    price: 12.50,
+    duration: 5,
+    imageUrl: 'https://via.placeholder.com/50',
+    description: 'Affordable, everyday rides'
+  },
+  {
+    id: '2',
+    name: 'Uber Comfort',
+    provider: 'Uber',
+    price: 18.75,
+    duration: 7,
+    imageUrl: 'https://via.placeholder.com/50',
+    description: 'Newer cars with extra legroom'
+  },
+  {
+    id: '3',
+    name: 'Lyft Standard',
+    provider: 'Lyft',
+    price: 11.25,
+    duration: 6,
+    imageUrl: 'https://via.placeholder.com/50',
+    description: 'Reliable ride at a great value'
+  },
+  {
+    id: '4',
+    name: 'Bolt',
+    provider: 'Bolt',
+    price: 9.99,
+    duration: 8,
+    imageUrl: 'https://via.placeholder.com/50',
+    description: 'Fast and economical'
+  }
+];
+
+const Home = () => {
+  const [pickup, setPickup] = useState('');
+  const [destination, setDestination] = useState('');
+  const [rideOptions, setRideOptions] = useState<RideOption[]>([]);
+  const [selectedRide, setSelectedRide] = useState<RideOption | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [bestOption, setBestOption] = useState<RideOption | null>(null);
+
+  // Calculate best option whenever rideOptions change
+  useEffect(() => {
+    if (rideOptions.length > 0) {
+      // Simple algorithm to find best value (lowest price with reasonable wait time)
+      const best = rideOptions.reduce((prev, current) => {
+        const prevScore = prev.price + (prev.duration * 0.3); // Weight duration less than price
+        const currentScore = current.price + (current.duration * 0.3);
+        return currentScore < prevScore ? current : prev;
+      });
+      setBestOption(best);
+    }
+  }, [rideOptions]);
+
+  const handleSearchRides = () => {
+    if (!pickup || !destination) return;
+    
+    setLoading(true);
+    
+    // Simulate API call delay
+    setTimeout(() => {
+      setRideOptions(mockRideOptions);
+      setLoading(false);
+    }, 1500);
+  };
+
+  const handleRideSelect = (ride: RideOption) => {
+    setSelectedRide(ride);
+  };
+
+  const handleConfirmRide = () => {
+    if (!selectedRide) return;
+    
+    setLoading(true);
+    
+    // Simulate booking process
+    setTimeout(() => {
+      alert(`Your ${selectedRide.name} ride has been booked!`);
+      setLoading(false);
+    }, 2000);
+  };
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 pb-24">
+      <Header />
+      
+      <main className="container mx-auto px-4 pt-24">
+        {/* Hero Section */}
+        <div className="text-center mb-10">
+          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+            Compare & Save on Rides
+          </h1>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Find the best ride options across multiple providers in one place. 
+            Save time and money with our comparison tool.
+          </p>
         </div>
+
+        {/* Location Inputs */}
+        <div className="bg-white rounded-2xl shadow-lg p-6 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Pickup Location
+              </label>
+              <input
+                type="text"
+                value={pickup}
+                onChange={(e) => setPickup(e.target.value)}
+                placeholder="Enter pickup address"
+                className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Destination
+              </label>
+              <input
+                type="text"
+                value={destination}
+                onChange={(e) => setDestination(e.target.value)}
+                placeholder="Enter destination"
+                className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              />
+            </div>
+          </div>
+          
+          <button
+            onClick={handleSearchRides}
+            disabled={!pickup || !destination}
+            className={`w-full py-3 px-4 rounded-xl font-semibold transition-all ${
+              !pickup || !destination
+                ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                : 'bg-gradient-to-r from-blue-600 to-indigo-700 text-white hover:shadow-lg'
+            }`}
+          >
+            Find Rides
+          </button>
+        </div>
+
+        {/* Loading State */}
+        {loading && !rideOptions.length && (
+          <div className="bg-white rounded-2xl shadow-lg p-8 text-center mb-6">
+            <div className="flex justify-center">
+              <svg className="animate-spin h-10 w-10 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </div>
+            <p className="mt-4 text-gray-600">Finding the best ride options for you...</p>
+          </div>
+        )}
+
+        {/* Results */}
+        {rideOptions.length > 0 && (
+          <>
+            {bestOption && <Recommendation bestOption={bestOption} />}
+            
+            <RideComparison
+              rideOptions={rideOptions}
+              selectedRide={selectedRide}
+              onRideSelect={handleRideSelect}
+              pickup={pickup}
+              destination={destination}
+            />
+          </>
+        )}
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+
+      {/* Action Button */}
+      <ActionButton
+        onClick={handleConfirmRide}
+        disabled={!selectedRide}
+        loading={loading}
+        selectedRide={selectedRide?.name}
+      />
     </div>
   );
-}
+};
+
+export default Home;

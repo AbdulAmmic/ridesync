@@ -4,7 +4,7 @@ const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   return (
-    <header className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white shadow-lg fixed top-0 w-full z-50 rounded-b-2xl">
+    <header className="bg-gradient-to-r from-blue-400 to-indigo-600 text-white shadow-lg fixed top-0 w-full z-50 rounded-b-2xl">
       <div className="container mx-auto px-4 py-3">
         <div className="flex items-center justify-between">
           {/* Logo and brand name with modern rounded elements */}

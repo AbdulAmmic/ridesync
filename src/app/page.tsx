@@ -4,6 +4,7 @@ import Header from '@/components/header';
 import RideComparison from '@/components/ridecomparison';
 import Recommendation from '@/components/recommendation';
 import ActionButton from '@/components/callToAction';
+import BottomNavBar from '@/components/bottomNavBar';
 import { RideOption } from '@/types';
 
 const mockRideOptions: RideOption[] = [
@@ -94,8 +95,13 @@ const Home = () => {
     }, 2000);
   };
 
+  const handleNavItemClick = (itemId: string) => {
+    console.log(`Navigating to: ${itemId}`);
+    // Handle navigation logic here
+  };
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 pb-24">
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100 pb-32">
       <Header />
       
       <main className="container mx-auto px-4 pt-24">
@@ -188,6 +194,9 @@ const Home = () => {
         loading={loading}
         selectedRide={selectedRide?.name}
       />
+
+      {/* Bottom Navigation Bar */}
+      <BottomNavBar onItemClick={handleNavItemClick} />
     </div>
   );
 };
